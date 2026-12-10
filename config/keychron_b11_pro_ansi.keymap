@@ -1,0 +1,288 @@
+/*
+ * Keychron B11 Pro (ANSI, 65% Alice, foldable, RTL8762G) -- ZMK port of the
+ * Keychron Q8 keymap in keyboards/keychron/q8/ansi/keymaps/chandlerok/keymap.c
+ *
+ * Seven layers, in the Q8's order: MAC_BASE, WIN_BASE, NUMS, SYMBOLS,
+ * CMP_SETTINGS, KB_SETTINGS, _FN.
+ *
+ * Bindings are in the shield's reading order: 14 + 14 + 13 + 13 + 11 keys, then
+ * the five direct inputs in the last row of the shield's matrix transform
+ * (app/boards/shields/keychron_b11_pro_ansi). 70 bindings per layer.
+ *
+ * Differences from the Q8 are forced by the hardware and are listed in README.md
+ * under "What could not be ported / what I had to guess". The three that matter:
+ *   - the B11's two spacebars are adjacent, so the Q8's two inter-space
+ *     layer-taps move outboard: SYMBOLS/Enter to the key left of the left
+ *     space (printed Cmd), CMP_SETTINGS/Backspace to the key right of the
+ *     right space (printed Cmd);
+ *   - the B11 has 65 keys against the Q8's 69, so INS, DEL, the duplicate B and
+ *     the Q8's right-column MO(_FN) have no home -- MO(_FN) is re-homed to RCTL;
+ *   - there is no backlight, no NKRO toggle and no real bootloader key here.
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/keychron.h>
+
+/* Layer indices, named exactly as in the Q8 (QMK) keymap. */
+#define MAC_BASE     0
+#define WIN_BASE     1
+#define NUMS         2
+#define SYMBOLS      3
+#define CMP_SETTINGS 4
+#define KB_SETTINGS  5
+#define _FN          6
+
+/*
+ * Hold-tap. The Q8 keymap sets no TAPPING_TERM of its own, so QMK's default
+ * applies: a tap wins unless the key is held past the term, and pressing
+ * another key does not resolve it. That is ZMK's "tap-preferred" flavor, which
+ * is NOT the default for &mt in this tree (it defaults to "hold-preferred", the
+ * wrong feel for homerow mods).
+ *
+ * 125 ms is what this port was asked to use. If homerow mods turn out hard to
+ * reach, switch &mt to flavor = "balanced", or raise both terms to 200 (QMK's
+ * default, and therefore what the Q8 actually runs).
+ */
+&mt {
+    tapping-term-ms = <125>;
+    flavor = "tap-preferred";
+};
+
+&lt {
+    tapping-term-ms = <125>;
+    flavor = "tap-preferred";
+};
+
+/*
+ * Launcher registration combos. Copied from the shield's stock keymap, where they
+ * exist for one reason: the Keychron Launcher can only offer a behavior that it
+ * can find in the compiled keymap, so these sit on key position 120 -- which does
+ * not exist, so they never fire -- purely to advertise &to, &tog, &sl, &lt, &sk,
+ * &mt and &gresc to it. Keep them if you want to keep tuning the ported keymap in
+ * the Launcher after flashing; they cost nothing.
+ */
+/ {
+    combos {
+        compatible = "zmk,combos";
+
+        combo_t0 { timeout-ms = <10>; key-positions = <120>; bindings = <&to MAC_BASE>; };
+        combo_t1 { timeout-ms = <10>; key-positions = <120>; bindings = <&tog WIN_BASE>; };
+        combo_t2 { timeout-ms = <10>; key-positions = <120>; bindings = <&sl _FN>; };
+        combo_t3 { timeout-ms = <10>; key-positions = <120>; bindings = <&lt _FN SPACE>; };
+        combo_t4 { timeout-ms = <10>; key-positions = <120>; bindings = <&sk LSHFT>; };
+        combo_t5 { timeout-ms = <10>; key-positions = <120>; bindings = <&mt LSHFT SPACE>; };
+        combo_t6 { timeout-ms = <10>; key-positions = <120>; bindings = <&gresc>; };
+    };
+};
+
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+
+        /* ---- MAC_BASE -------------------------------------------------- */
+        mac_base_layer {
+            display-name = "MAC_BASE";
+            bindings = <
+            /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
+            &kp ESC &kp N1 &kp N2 &kp N3 &kp N4 &kp N5 &kp N6
+            &kp N7 &kp N8 &kp N9 &kp N0 &kp MINUS &kp EQUAL
+            &mo KB_SETTINGS
+            /* row 1  TAB Q W E R T | Y U I O P [ ] \ */
+            &kp GRAVE &kp Q &kp W &kp E &kp R &kp T &kp Y
+            &kp U &kp I &kp O &kp P &kp BSLH &kp LBKT &kp RBKT
+            /* row 2  CAPS A S D F G | H J K L ; ' RET */
+            &caps_word &mt LCTL A &mt LALT S &mt LGUI D &mt LSFT F &kp G
+            &kp H &mt RSFT J &mt RGUI K &mt RALT L &mt RCTL SEMI &kp SQT
+            &kp RET
+            /* row 3  LSFT Z X C V B | N M , . / RSFT UP */
+            &kp LSHFT &kp Z &kp X &kp C &kp V &kp B
+            &kp N &kp M &kp COMMA &kp DOT &kp FSLH &kp RSHFT &kp UP
+            /* row 4  Ctrl fn1 Opt Cmd | space space Cmd fn2 | arrows */
+            &kp LCTRL &kp LALT &kp LGUI &lt SYMBOLS RET &lt NUMS TAB
+            &kp SPACE &lt CMP_SETTINGS BSPC &mo _FN
+            &kp LEFT &kp DOWN &kp RIGHT
+            /* inputs Mac/Win switch, mode slider (USB/2.4G/BT), charge */
+            &mo WIN_BASE &kc SEL_USB &kc SEL_PPT &kc SEL_BLE &kc BATCHG
+            >;
+        };
+
+        /* ---- WIN_BASE -------------------------------------------------- */
+        win_base_layer {
+            display-name = "WIN_BASE";
+            bindings = <
+            /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
+            &kp ESC &kp N1 &kp N2 &kp N3 &kp N4 &kp N5 &kp N6
+            &kp N7 &kp N8 &kp N9 &kp N0 &kp MINUS &kp EQUAL
+            &mo KB_SETTINGS
+            /* row 1  TAB Q W E R T | Y U I O P [ ] \ */
+            &kp GRAVE &kp Q &kp W &kp E &kp R &kp T &kp Y
+            &kp U &kp I &kp O &kp P &kp BSLH &kp LBKT &kp RBKT
+            /* row 2  CAPS A S D F G | H J K L ; ' RET */
+            &caps_word &mt LCTL A &mt LALT S &mt LGUI D &mt LSFT F &kp G
+            &kp H &mt RSFT J &mt RGUI K &mt RALT L &mt RCTL SEMI &kp SQT
+            &kp RET
+            /* row 3  LSFT Z X C V B | N M , . / RSFT UP */
+            &kp LSHFT &kp Z &kp X &kp C &kp V &kp B
+            &kp N &kp M &kp COMMA &kp DOT &kp FSLH &kp RSHFT &kp UP
+            /* row 4  Ctrl fn1 Opt Cmd | space space Cmd fn2 | arrows */
+            &kp LCTRL &kp LGUI &kp LALT &lt SYMBOLS RET &lt NUMS TAB
+            &kp SPACE &lt CMP_SETTINGS BSPC &mo _FN
+            &kp LEFT &kp DOWN &kp RIGHT
+            /* inputs Mac/Win switch, mode slider (USB/2.4G/BT), charge */
+            &mo WIN_BASE &kc SEL_USB &kc SEL_PPT &kc SEL_BLE &kc BATCHG
+            >;
+        };
+
+        /* ---- NUMS -------------------------------------------------- */
+        nums_layer {
+            display-name = "NUMS";
+            bindings = <
+            /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
+            &trans &trans &trans &trans &trans &trans &trans
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 1  TAB Q W E R T | Y U I O P [ ] \ */
+            &trans &trans &trans &trans &trans &trans &trans
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 2  CAPS A S D F G | H J K L ; ' RET */
+            &trans &kp N1 &kp N2 &kp N3 &kp N4 &kp N5
+            &kp N6 &kp N7 &kp N8 &kp N9 &kp N0 &trans &trans
+            /* row 3  LSFT Z X C V B | N M , . / RSFT UP */
+            &trans &trans &trans &trans &trans &trans
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 4  Ctrl fn1 Opt Cmd | space space Cmd fn2 | arrows */
+            &trans &trans &kp LSHFT &lt SYMBOLS RET &trans &kp SPACE
+            &lt CMP_SETTINGS BSPC &trans
+            &trans &trans &trans
+            /* inputs Mac/Win switch, mode slider (USB/2.4G/BT), charge */
+            &mo WIN_BASE &kc SEL_USB &kc SEL_PPT &kc SEL_BLE &kc BATCHG
+            >;
+        };
+
+        /* ---- SYMBOLS -------------------------------------------------- */
+        symbols_layer {
+            display-name = "SYMBOLS";
+            bindings = <
+            /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
+            &trans &trans &trans &trans &trans &trans &trans
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 1  TAB Q W E R T | Y U I O P [ ] \ */
+            &kp GRAVE &kp EXCL &kp AT &kp HASH &kp DLLR &kp PRCNT
+            &kp CARET
+            &kp AMPS &kp ASTRK &kp UNDER &kp BSLH &kp PIPE &trans &trans
+            /* row 2  CAPS A S D F G | H J K L ; ' RET */
+            &trans &kp LBKT &kp RBKT &kp LBRC &kp RBRC &trans
+            &kp EQUAL &kp LPAR &kp RPAR &kp MINUS &kp PLUS &kp RET &trans
+            /* row 3  LSFT Z X C V B | N M , . / RSFT UP */
+            &trans &trans &trans &trans &trans &trans
+            &trans &trans &kp LT &kp GT &trans &trans &trans
+            /* row 4  Ctrl fn1 Opt Cmd | space space Cmd fn2 | arrows */
+            &trans &trans &kp LSHFT &trans &lt NUMS TAB &kp SPACE
+            &lt CMP_SETTINGS BSPC &trans
+            &trans &trans &trans
+            /* inputs Mac/Win switch, mode slider (USB/2.4G/BT), charge */
+            &mo WIN_BASE &kc SEL_USB &kc SEL_PPT &kc SEL_BLE &kc BATCHG
+            >;
+        };
+
+        /* ---- CMP_SETTINGS -------------------------------------------------- */
+        cmp_settings_layer {
+            display-name = "CMP_SETTINGS";
+            bindings = <
+            /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
+            &trans &trans &trans &trans &trans &trans &trans
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 1  TAB Q W E R T | Y U I O P [ ] \ */
+            &trans &trans &kp C_MUTE &kp C_VOL_DN &kp C_VOL_UP &trans
+            &trans
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 2  CAPS A S D F G | H J K L ; ' RET */
+            &trans &trans &trans &kp C_BRI_DN &kp C_BRI_UP &trans
+            &kp LEFT &kp DOWN &kp UP &kp RIGHT &trans &trans &trans
+            /* row 3  LSFT Z X C V B | N M , . / RSFT UP */
+            &none  /* was QK_BOOT: flash with b11-pro/b11_dfu.py instead */
+            &trans &kp C_PREV &kp C_PP &kp C_NEXT &kp C_STOP
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 4  Ctrl fn1 Opt Cmd | space space Cmd fn2 | arrows */
+            &trans &trans &kp LSHFT &lt SYMBOLS RET &trans &kp SPACE
+            &lt CMP_SETTINGS BSPC &trans
+            &trans &trans &trans
+            /* inputs Mac/Win switch, mode slider (USB/2.4G/BT), charge */
+            &mo WIN_BASE &kc SEL_USB &kc SEL_PPT &kc SEL_BLE &kc BATCHG
+            >;
+        };
+
+        /* ---- KB_SETTINGS -------------------------------------------------- */
+        kb_settings_layer {
+            display-name = "KB_SETTINGS";
+            bindings = <
+            /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
+            &kp GRAVE &kp C_BRI_DN &kp C_BRI_UP &none &none
+            &none  /* was RM_VALD: no backlight on the B11 Pro */
+            &none  /* was RM_VALU: no backlight on the B11 Pro */
+            &kp C_PREV &kp C_PP &kp C_NEXT &kp C_MUTE &kp C_VOL_DN
+            &kp C_VOL_UP &trans
+            /* row 1  TAB Q W E R T | Y U I O P [ ] \ */
+            &none  /* was RM_TOGG: no backlight on the B11 Pro */
+            &none  /* was RM_NEXT: no backlight on the B11 Pro */
+            &none  /* was RM_VALU: no backlight on the B11 Pro */
+            &none  /* was RM_HUEU: no backlight on the B11 Pro */
+            &none  /* was RM_SATU: no backlight on the B11 Pro */
+            &none  /* was RM_SPDU: no backlight on the B11 Pro */
+            &trans
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 2  CAPS A S D F G | H J K L ; ' RET */
+            &trans &none  /* was RM_PREV: no backlight on the B11 Pro */
+            &none  /* was RM_VALD: no backlight on the B11 Pro */
+            &none  /* was RM_HUED: no backlight on the B11 Pro */
+            &none  /* was RM_SATD: no backlight on the B11 Pro */
+            &none  /* was RM_SPDD: no backlight on the B11 Pro */
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 3  LSFT Z X C V B | N M , . / RSFT UP */
+            &trans &trans &trans &trans &trans &trans
+            &none  /* was NK_TOGG: no NKRO toggle on this board */
+            &trans &trans &trans &trans &trans &trans
+            /* row 4  Ctrl fn1 Opt Cmd | space space Cmd fn2 | arrows */
+            &trans &trans &trans &trans &trans &trans &trans &trans
+            &trans &trans &trans
+            /* inputs Mac/Win switch, mode slider (USB/2.4G/BT), charge */
+            &mo WIN_BASE &kc SEL_USB &kc SEL_PPT &kc SEL_BLE &kc BATCHG
+            >;
+        };
+
+        /* ---- _FN -------------------------------------------------- */
+        _fn_layer {
+            display-name = "_FN";
+            bindings = <
+            /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
+            &kp TILDE &kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &kp F6
+            &kp F7 &kp F8 &kp F9 &kp F10 &kp F11 &kp F12 &trans
+            /* row 1  TAB Q W E R T | Y U I O P [ ] \ */
+            &none  /* was RM_TOGG: no backlight on the B11 Pro */
+            &none  /* was RM_NEXT: no backlight on the B11 Pro */
+            &none  /* was RM_VALU: no backlight on the B11 Pro */
+            &none  /* was RM_HUEU: no backlight on the B11 Pro */
+            &none  /* was RM_SATU: no backlight on the B11 Pro */
+            &none  /* was RM_SPDU: no backlight on the B11 Pro */
+            &trans
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 2  CAPS A S D F G | H J K L ; ' RET */
+            &trans &none  /* was RM_PREV: no backlight on the B11 Pro */
+            &none  /* was RM_VALD: no backlight on the B11 Pro */
+            &none  /* was RM_HUED: no backlight on the B11 Pro */
+            &none  /* was RM_SATD: no backlight on the B11 Pro */
+            &none  /* was RM_SPDD: no backlight on the B11 Pro */
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 3  LSFT Z X C V B | N M , . / RSFT UP */
+            &trans &trans &trans &trans &trans &trans
+            &trans &trans &trans &trans &trans &trans &trans
+            /* row 4  Ctrl fn1 Opt Cmd | space space Cmd fn2 | arrows */
+            &trans &trans &trans &trans &trans &trans &trans &trans
+            &trans &trans &trans
+            /* inputs Mac/Win switch, mode slider (USB/2.4G/BT), charge */
+            &mo WIN_BASE &kc SEL_USB &kc SEL_PPT &kc SEL_BLE &kc BATCHG
+            >;
+        };
+    };
+};

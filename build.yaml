@@ -1,0 +1,8 @@
+# Read by .github/workflows/build.yml.
+#
+# The board is the Keychron RTL8762G board definition and the shield supplies the
+# B11 Pro matrix, so the two always go together.
+include:
+  - board: keychron
+    shield: keychron_b11_pro_ansi
+    artifact-name: keychron_b11_pro_ansi-chandlerok
