@@ -1,0 +1,16 @@
+# west workspace created by build.sh (roughly 2 GB)
+.west/
+zmk/
+zephyr/
+modules/
+tools/
+bootloader/
+
+# build output
+build/
+out/
+
+# python venv
+.venv/
+__pycache__/
+*.pyc
