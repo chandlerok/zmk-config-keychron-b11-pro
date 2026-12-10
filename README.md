@@ -79,8 +79,13 @@ the run's artifacts, or via `gh run download`.
 
 That creates a west workspace in this repo, pulls the ZMK tree named in `config/west.yml`
 (~2 GB on the first run), and builds against the Keychron board with this `config/` layered on
-top via `-DZMK_CONFIG`. Output: `build/zephyr/zmk.bin`, about 280 KB, already carrying the
-0x500-byte OTA header.
+top via `-DZMK_CONFIG`. Output: `zmk/app/build/zephyr/zmk.bin`, about 280 KB, already carrying
+the 0x500-byte OTA header.
+
+The build directory is **not** where you would normally put it. The board's post-build step runs
+Realtek's `prepend_header` with the hardcoded *relative* path `build/zephyr/zmk.bin`, so the
+build has to run from inside `zmk/app` with no `-d`. If you build from the workspace root you get
+a successful link and then `encrypt_bee3pro_image_payload error` / `zmk.bin not exist`.
 
 You need `cmake`, `ninja`, `dtc`, `python3`, and `arm-none-eabi-gcc` with newlib:
 
@@ -103,11 +108,13 @@ boot. Then, from the ZMK tree west created (`zmk/` in this repo after `build.sh`
 # 1. is the board there? read-only, changes nothing
 python3 zmk/b11-pro/b11_dfu.py query
 
+BIN=zmk/app/build/zephyr/zmk.bin
+
 # 2. dry run: uploads to the temporary slot, checks CRC32 + SHA-256, keeps running firmware
-python3 zmk/b11-pro/b11_dfu.py send build/zephyr/zmk.bin
+python3 zmk/b11-pro/b11_dfu.py send $BIN
 
 # 3. point of no return: installs it and resets (~45 s, board re-enumerates)
-python3 zmk/b11-pro/b11_dfu.py send build/zephyr/zmk.bin --switch
+python3 zmk/b11-pro/b11_dfu.py send $BIN --switch
 
 # to go back to stock, the same command with the stock image
 python3 zmk/b11-pro/b11_dfu.py send b11pro_v1.0.0_ansi_....bin --switch

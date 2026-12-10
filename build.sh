@@ -37,24 +37,31 @@ export GNUARMEMB_TOOLCHAIN_PATH="${GNUARMEMB_TOOLCHAIN_PATH:-/usr}"
 unset ZEPHYR_SDK_INSTALL_DIR
 
 echo "==> west build"
-west build -s zmk/app -d build -b keychron -- \
-    -DSHIELD=keychron_b11_pro_ansi \
-    -DZMK_CONFIG="$here/config"
+# Build from inside zmk/app with no -d. The board's post-build step runs Realtek's
+# prepend_header with the hardcoded relative path build/zephyr/zmk.bin, so the
+# build directory has to be zmk/app/build.
+(
+    cd zmk/app
+    west build -b keychron -- \
+        -DSHIELD=keychron_b11_pro_ansi \
+        -DZMK_CONFIG="$here/config"
+)
 
-if [ -f build/zephyr/zmk.bin ]; then
-    ls -l build/zephyr/zmk.bin
+BIN="$here/zmk/app/build/zephyr/zmk.bin"
+if [ -f "$BIN" ]; then
+    ls -l "$BIN"
     cat <<EOF
 
-Built: $here/build/zephyr/zmk.bin
+Built: $BIN
 
 This file already has the 0x500-byte OTA header prepended by the post-build
 step. Flash it with the tool from the ZMK tree, not by copying it to a drive:
 
   python3 zmk/b11-pro/b11_dfu.py query
-  python3 zmk/b11-pro/b11_dfu.py send build/zephyr/zmk.bin
-  python3 zmk/b11-pro/b11_dfu.py send build/zephyr/zmk.bin --switch
+  python3 zmk/b11-pro/b11_dfu.py send "$BIN"
+  python3 zmk/b11-pro/b11_dfu.py send "$BIN" --switch
 EOF
 else
-    echo "build did not produce build/zephyr/zmk.bin" >&2
+    echo "build did not produce $BIN" >&2
     exit 1
 fi

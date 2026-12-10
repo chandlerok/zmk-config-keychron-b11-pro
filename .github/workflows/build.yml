@@ -47,23 +47,28 @@ jobs:
         run: west zephyr-export
 
       - name: Build
+        # Must run inside zmk/app with no -d: the board's post-build step invokes
+        # Realtek's prepend_header with the hardcoded relative path
+        # build/zephyr/zmk.bin, so the build directory has to be zmk/app/build.
+        working-directory: zmk/app
         run: |
-          west build -s zmk/app -d build -b keychron -- \
+          west build -b keychron -- \
             -DSHIELD=keychron_b11_pro_ansi \
             -DZMK_CONFIG="$GITHUB_WORKSPACE/config"
 
       - name: Show resolved devicetree and Kconfig
         if: ${{ !cancelled() }}
         run: |
-          test -f build/zephyr/.config && grep -v -e '^#' -e '^$' build/zephyr/.config | sort || echo "no Kconfig output"
-          test -f build/zephyr/zephyr.dts && cat build/zephyr/zephyr.dts || echo "no devicetree output"
+          B=zmk/app/build/zephyr
+          test -f $B/.config && grep -v -e '^#' -e '^$' $B/.config | sort || echo "no Kconfig output"
+          test -f $B/zephyr.dts && cat $B/zephyr.dts || echo "no devicetree output"
 
       - name: Collect firmware
         if: ${{ !cancelled() }}
         run: |
           mkdir -p out
-          if [ -f build/zephyr/zmk.bin ]; then
-            cp build/zephyr/zmk.bin "out/keychron_b11_pro_ansi-chandlerok.bin"
+          if [ -f zmk/app/build/zephyr/zmk.bin ]; then
+            cp zmk/app/build/zephyr/zmk.bin "out/keychron_b11_pro_ansi-chandlerok.bin"
             ls -l out/
           else
             echo "no zmk.bin was produced"
