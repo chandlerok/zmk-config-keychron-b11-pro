@@ -55,9 +55,13 @@ Honest status, because it matters for something you cannot un-flash easily:
 | every `&behavior` used exists in the target ZMK tree | pass |
 | every keycode exists in `dt-bindings/zmk/keys.h` | pass (98 keycodes) |
 | every layer reference (`&mo`, `&lt`, `&to`, `&tog`, `&sl`) resolves | pass (27 refs) |
-| **compiled firmware** | **pass** — GitHub Actions run [48598784137](https://github.com/chandlerok/zmk-config-keychron-b11-pro/actions/runs/48598784137), artifact `keychron_b11_pro_ansi-chandlerok` (178 KB). FLASH 33%, RAM 73%, ITCM 90% |
+| **compiled firmware** | **pass** — GitHub Actions on this branch, artifact `keychron_b11_pro_ansi-chandlerok` (178 KB). FLASH 33.12%, RAM 73.06%, ITCM 90.37% |
 | the build used this keymap, not the shield's stock one | pass — `-- Using keymap file: .../config/keychron_b11_pro_ansi.keymap` |
 | no devicetree warnings | pass (switched `label` to `display-name`, which this tree requires) |
+
+The artifact is 178 KB where the upstream tree's README quotes about 280 KB. That is the
+encrypted, compressed OTA payload rather than a raw image, so the difference is expected;
+what matters is that `prepend_header` accepted the image and the artifact was produced.
 
 The logical checks above are the ones that catch the usual porting failures (wrong binding
 count, a keycode that does not exist, a layer index off by one). The build proves it links for
