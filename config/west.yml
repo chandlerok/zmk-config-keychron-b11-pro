@@ -1,0 +1,26 @@
+# West manifest for this config repository.
+#
+# The Keychron B11 Pro lives on a Realtek RTL8762G, which upstream
+# zmkfirmware/zmk does not support. The board (`keychron`) and the shield
+# (`keychron_b11_pro_ansi`) come from the community ZMK tree below, so it is
+# pulled in as the `zmk` project and this repository's config/ directory is
+# layered on top at build time with -DZMK_CONFIG.
+#
+# `revision` is pinned to a commit on purpose. That tree carries the DFU flash
+# tool and the board's USB identity, so read its README before bumping this: a
+# changed shield or DFU path can affect your way back to stock firmware.
+
+manifest:
+  remotes:
+    - name: keychron-b11
+      url-base: https://github.com/YuyQuan
+
+  projects:
+    - name: zmk
+      remote: keychron-b11
+      repo-path: zmk-keychron-b11-pro
+      revision: 0801625d9fe20c6e9b08e2a46cd8bdef362479a7
+      import: app/west.yml
+
+  self:
+    path: config

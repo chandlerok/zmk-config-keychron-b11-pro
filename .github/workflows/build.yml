@@ -1,0 +1,78 @@
+name: Build B11 Pro firmware
+
+# Mirrors how the upstream shield itself is built (docker.io/zmkfirmware/zmk-build-arm:3.5),
+# but swaps the app source for the ZMK tree named in config/west.yml, then layers
+# this repository's config/ on top with -DZMK_CONFIG.
+#
+# The image tag matters: the board's post-build step runs Realtek's prepend_header
+# binary, which is x86_64 Linux. Keep the job on ubuntu-latest and do not switch to
+# a Zephyr SDK image that lacks that binary.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/zmkfirmware/zmk-build-arm:3.5
+    steps:
+      - name: Checkout config
+        uses: actions/checkout@v4
+
+      - name: Cache west modules
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: |
+            zmk/
+            zephyr/
+            modules/
+            tools/
+            bootloader/
+          key: ${{ runner.os }}-west-${{ hashFiles('config/west.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-west-
+
+      - name: West init (this repo is the manifest)
+        run: west init -l config
+
+      - name: West update
+        run: west update
+
+      - name: West zephyr export
+        run: west zephyr-export
+
+      - name: Build
+        run: |
+          west build -s zmk/app -d build -b keychron -- \
+            -DSHIELD=keychron_b11_pro_ansi \
+            -DZMK_CONFIG="$GITHUB_WORKSPACE/config"
+
+      - name: Show resolved devicetree and Kconfig
+        if: ${{ !cancelled() }}
+        run: |
+          test -f build/zephyr/.config && grep -v -e '^#' -e '^$' build/zephyr/.config | sort || echo "no Kconfig output"
+          test -f build/zephyr/zephyr.dts && cat build/zephyr/zephyr.dts || echo "no devicetree output"
+
+      - name: Collect firmware
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p out
+          if [ -f build/zephyr/zmk.bin ]; then
+            cp build/zephyr/zmk.bin "out/keychron_b11_pro_ansi-chandlerok.bin"
+            ls -l out/
+          else
+            echo "no zmk.bin was produced"
+            exit 1
+          fi
+
+      - name: Upload firmware
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: keychron_b11_pro_ansi-chandlerok
+          path: out
