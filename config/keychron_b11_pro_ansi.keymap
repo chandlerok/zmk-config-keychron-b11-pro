@@ -83,7 +83,7 @@
 
         /* ---- MAC_BASE -------------------------------------------------- */
         mac_base_layer {
-            label = "MAC_BASE";
+            display-name = "MAC_BASE";
             bindings = <
             /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
             &kp ESC &kp N1 &kp N2 &kp N3 &kp N4 &kp N5 &kp N6
@@ -110,7 +110,7 @@
 
         /* ---- WIN_BASE -------------------------------------------------- */
         win_base_layer {
-            label = "WIN_BASE";
+            display-name = "WIN_BASE";
             bindings = <
             /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
             &kp ESC &kp N1 &kp N2 &kp N3 &kp N4 &kp N5 &kp N6
@@ -137,7 +137,7 @@
 
         /* ---- NUMS -------------------------------------------------- */
         nums_layer {
-            label = "NUMS";
+            display-name = "NUMS";
             bindings = <
             /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
             &trans &trans &trans &trans &trans &trans &trans
@@ -162,7 +162,7 @@
 
         /* ---- SYMBOLS -------------------------------------------------- */
         symbols_layer {
-            label = "SYMBOLS";
+            display-name = "SYMBOLS";
             bindings = <
             /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
             &trans &trans &trans &trans &trans &trans &trans
@@ -188,7 +188,7 @@
 
         /* ---- CMP_SETTINGS -------------------------------------------------- */
         cmp_settings_layer {
-            label = "CMP_SETTINGS";
+            display-name = "CMP_SETTINGS";
             bindings = <
             /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
             &trans &trans &trans &trans &trans &trans &trans
@@ -215,7 +215,7 @@
 
         /* ---- KB_SETTINGS -------------------------------------------------- */
         kb_settings_layer {
-            label = "KB_SETTINGS";
+            display-name = "KB_SETTINGS";
             bindings = <
             /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
             &kp GRAVE &kp C_BRI_DN &kp C_BRI_UP &none &none
@@ -253,7 +253,7 @@
 
         /* ---- _FN -------------------------------------------------- */
         _fn_layer {
-            label = "_FN";
+            display-name = "_FN";
             bindings = <
             /* row 0  esc 1 2 3 4 5 6 | 7 8 9 0 - = BSPC */
             &kp TILDE &kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &kp F6
